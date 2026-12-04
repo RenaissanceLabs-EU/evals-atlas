@@ -37,7 +37,7 @@ onmessage=async({data})=>{
     if(data.type==='search'){
       const sem=semantic&&data.semantic?{query:encode(data.query,semantic.encoder,semantic.scales,semantic.tokenizer,manifest.dimensions),vectors:semantic.vectors,norms:semantic.norms}:null;
       const result=searchRecords(records,index,data.query,data.filters||{},manifest,sem,data.page||0,25);
-      postMessage({type:'results',request:data.request,...result,records:result.indices.map(i=>({...records[i],index:i,explanation:result.explanations?.[i]})),suggestions:data.query?recipeSuggestions(recipes,records,data.query,manifest,sem):[]});return;
+      postMessage({type:'results',request:data.request,...result,records:result.indices.map(i=>({...records[i],index:i,variants:result.variantCounts?.[i]||0,explanation:result.explanations?.[i]})),suggestions:data.query?recipeSuggestions(recipes,records,data.query,manifest,sem):[]});return;
     }
     if(data.type==='compact'){postMessage({type:'compact',request:data.request,records:(data.indices||data.ids.map(id=>records.findIndex(r=>r.id===id))).filter(i=>i>=0&&records[i]).map(i=>({...records[i],index:i}))});return;}
     if(data.type==='detail'){

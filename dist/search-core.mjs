@@ -56,9 +56,25 @@ export function encode(text, encoder, scales, tokenizer, dim) {
   return out;
 }
 
+const SRC_SCORE = {'renaissance-curated':40,inspect:24,helm:20,'benchmarks-ml':16,mteb:12,opencompass:10,'lm-eval':6,'lmms-eval':6,'papers-with-code':4};
+export function recordRank(r) {
+  let s = SRC_SCORE[r.source] || 4;
+  if ((r.description || '').trim().length >= 30) s += 22;
+  if ((r.papers || []).length) s += 10;
+  if (r.runner) s += 10;
+  if (['benchmark','suite','arena','environment','leaderboard'].includes(r.kind)) s += 8;
+  if ((r.metrics || []).length) s += 6;
+  if ((r.purposeBasis || '').startsWith('editorial')) s += 15;
+  const yr = Number(r.year) || 0;
+  if (yr >= 2024) s += 8; else if (yr >= 2022) s += 4;
+  return s;
+}
+
 export function buildIndex(records) {
   const posting = new Map();
+  const ranks = new Float32Array(records.length);
   records.forEach((r, i) => {
+    ranks[i] = recordRank(r);
     const terms = new Map();
     for (const [text, weight] of [[r.name,8],[r.description,1],[(r.tasks||[]).join(' '),3],[(r.domains||[]).join(' '),2],[(r.capabilities||[]).join(' '),7],[(r.uses||[]).join(' '),3],[(r.languages||[]).join(' '),3]]) {
       for (const token of words(text)) if (!STOP.has(token) && token.length > 1) terms.set(token, Math.min(20, (terms.get(token)||0) + weight));
@@ -66,7 +82,11 @@ export function buildIndex(records) {
     for (const [token, weight] of terms) { if (!posting.has(token)) posting.set(token, []); posting.get(token).push(i, weight); }
   });
   for (const [token, list] of posting) posting.set(token, new Float32Array(list));
-  return {posting, alphabetic:records.map((_,i)=>i).sort((a,b)=>records[a].name.localeCompare(records[b].name)||records[a].id.localeCompare(records[b].id))};
+  const all = records.map((_,i)=>i);
+  const alphabetic = [...all].sort((a,b)=>records[a].name.localeCompare(records[b].name)||records[a].id.localeCompare(records[b].id));
+  const recommended = [...all].sort((a,b)=>ranks[b]-ranks[a]||records[a].name.localeCompare(records[b].name));
+  const newest = [...all].sort((a,b)=>(Number(records[b].year)||0)-(Number(records[a].year)||0)||ranks[b]-ranks[a]);
+  return {posting, ranks, alphabetic, recommended, newest};
 }
 
 export function interpret(query, manifest) {
@@ -89,9 +109,33 @@ export function cosineAt(query, vectors, norms, row, dim) {
   return dot*norms[row];
 }
 
+function dedupByFamily(indices, records) {
+  const seen = new Map();
+  const out = [];
+  for (const i of indices) {
+    const raw = (records[i].family || records[i].name || '').replace(/\.v\d+$/i, '');
+    const key = nameKey(raw) || records[i].id;
+    if (!seen.has(key)) {
+      seen.set(key, {idx: i, count: 1});
+      out.push(i);
+    } else {
+      seen.get(key).count++;
+    }
+  }
+  const variantCounts = {};
+  for (const {idx, count} of seen.values()) if (count > 1) variantCounts[idx] = count - 1;
+  return {indices: out, variantCounts};
+}
+
 export function searchRecords(records, index, query, filters, manifest, semantic=null, page=0, pageSize=25) {
-  const started=performance.now(), intent=interpret(query,manifest), filtered=index.alphabetic.filter(i=>permitted(records[i],filters));
-  if (!query.trim()) return {indices:filtered.slice(page*pageSize,(page+1)*pageSize),total:filtered.length,intent,method:'catalog',ms:performance.now()-started};
+  const started=performance.now(), intent=interpret(query,manifest);
+  const sortMode = filters.sort || 'recommended';
+  const baseOrder = sortMode==='az' ? index.alphabetic : (sortMode==='newest' ? index.newest : index.recommended);
+  const filtered=baseOrder.filter(i=>permitted(records[i],filters));
+  if (!query.trim()) {
+    const res = filters.dedup !== false ? dedupByFamily(filtered, records) : {indices: filtered, variantCounts: {}};
+    return {indices:res.indices.slice(page*pageSize,(page+1)*pageSize),total:res.indices.length,variantCounts:res.variantCounts,intent,method:sortMode==='recommended'?'Ranked by signal & completeness':'Catalog ('+sortMode+')',ms:performance.now()-started};
+  }
   const eligible=new Set(filtered), scores=new Float32Array(records.length);
   const terms=new Set(words(query).filter(t=>!STOP.has(t)));
   for (const term of [...terms]) for (const expanded of EXPAND[term]||[]) terms.add(expanded);

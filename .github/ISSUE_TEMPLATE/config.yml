@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open Evals Atlas
+    url: https://evals.renaissancelabs.eu/
+    about: Browse 35,352 AI evaluations across 20 capabilities and 94 languages.
+  - name: Open Data Atlas
+    url: https://data.renaissancelabs.eu/
+    about: Companion map of open AI training datasets and sovereign data gaps.
+  - name: Open Labs Atlas
+    url: https://labs.renaissancelabs.eu/
+    about: Companion map of independent open-source AI research labs.

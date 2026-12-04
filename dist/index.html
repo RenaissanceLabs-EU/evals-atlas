@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Open Evals Atlas · Renaissance Labs</title>
+  <meta name="description" content="Explore 35,352 AI evaluation records across 20 capabilities and 94 languages. Search locally in your browser, compare protocols, and build an evaluation suite.">
+  <meta name="theme-color" content="#fdfaf3">
+  <link rel="canonical" href="https://evals.renaissancelabs.eu/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Evals Atlas">
+  <meta property="og:title" content="Open Evals Atlas · Renaissance Labs">
+  <meta property="og:description" content="A world map of 35,352 AI evaluations across 20 capabilities and 94 languages, with practical benchmarking recipes.">
+  <meta property="og:url" content="https://evals.renaissancelabs.eu/">
+  <meta property="og:image" content="https://evals.renaissancelabs.eu/assets/og-home.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Open Evals Atlas · Renaissance Labs">
+  <meta name="twitter:description" content="Explore 35,352 AI evaluations across 20 capabilities and 94 languages — search locally in your browser.">
+  <meta name="twitter:image" content="https://evals.renaissancelabs.eu/assets/og-home.jpg">
+  <link rel="icon" href="assets/favicon.png"><link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>try{const t=localStorage.getItem('renaissance-theme');if(t)document.documentElement.dataset.theme=t;}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#"><img src="assets/mark.png" width="28" height="28" alt=""><span>Renaissance Labs <b>·</b> Open Evals Atlas</span></a>
+  <nav aria-label="Main navigation"><a href="#atlas">Atlas</a><a href="#languages">Languages</a><a href="#recipes">Recipes</a><a href="#catalog">Catalog</a><a href="https://data.renaissancelabs.eu/" class="external" target="_blank" rel="noopener">Data Atlas ↗</a><a href="https://labs.renaissancelabs.eu/" class="external" target="_blank" rel="noopener">Labs ↗</a><a href="https://skills.renaissancelabs.eu/" class="external" target="_blank" rel="noopener">Skills ↗</a><a href="https://github.com/RenaissanceLabs-EU/evals-atlas/issues/new?template=add-eval.yml" class="external" target="_blank" rel="noopener">Suggest Eval ↗</a><button id="theme" class="theme" aria-label="Switch color theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 14A8 8 0 0 1 10 4 8 8 0 1 0 20 14Z"/></svg></button></nav>
+</header>
+<main id="main">
+  <section class="intro wrap" aria-labelledby="page-title">
+    <p class="eyebrow">Renaissance Labs · Evaluation atlas</p>
+    <h1 id="page-title">Benchmarks <em>& recipes.</em></h1>
+    <p class="lede">Find evaluations for the capabilities and failure modes you care about.<br class="desktop"> Start with a question, or explore the map.</p>
+    <div class="catalog-facts"><span><b id="total-records">35,352</b> catalog records</span><span><b id="total-languages">94</b> canonical languages</span><span><b>16</b> practical recipes</span><span>Search runs in your browser</span></div>
+    <form id="question-form" role="search" class="question-form">
+      <label class="sr-only" for="question">Ask the benchmark catalog</label>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="question" type="search" autocomplete="off" placeholder="How do I test whether my model makes things up?">
+      <button type="submit" class="primary">Find evaluations</button>
+    </form>
+    <div class="query-examples"><span>Try</span><button data-question="How do I benchmark hallucinations?">hallucinations</button><button data-question="knowing when to abstain instead of making up an answer">knowing when to abstain</button><button data-question="fix bugs in real software repositories">coding agents</button><button data-question="Swedish language capabilities">Swedish models</button></div>
+    <div class="search-runtime"><label class="semantic-toggle"><input type="checkbox" id="semantic" checked><span>Semantic search</span></label><span id="runtime-status" role="status">Opening the local catalog…</span><progress id="load-progress" max="1" value="0" hidden aria-label="Loading semantic index"></progress></div>
+    <p id="fatal-error" class="error-message" role="alert" hidden></p>
+  </section>
+
+  <section class="wrap map-section" id="atlas" aria-labelledby="atlas-title">
+    <div class="section-heading"><div><p class="eyebrow">Explore by capability</p><h2 id="atlas-title">The evaluation map</h2></div><p>Choose an area to see its evaluations<br>and a recipe for measuring it.</p></div>
+    <div class="atlas-legend"><span>Each count is a catalog record, including task variants.</span><button id="reset-map" class="text-button" hidden>Clear area</button></div>
+    <div id="capability-map" class="capability-map" aria-label="Capabilities and evaluation areas"></div>
+  </section>
+
+  <section class="wrap lang-matrix-section" id="languages" aria-labelledby="languages-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">Explore by language · Language × Capability</p><h2 id="languages-title">Multilingual evaluation coverage</h2></div>
+      <div class="lang-matrix-controls">
+        <input id="lang-matrix-search" type="search" placeholder="Filter 94 languages…" aria-label="Filter languages">
+        <button id="lang-matrix-more" class="text-button" type="button">Show all 94 languages</button>
+      </div>
+    </div>
+    <div id="lang-matrix" class="lang-matrix-grid"></div>
+  </section>
+
+  <section id="answers" class="wrap answer-section" hidden aria-labelledby="answer-title">
+    <div class="section-heading"><div><p class="eyebrow">A practical starting point</p><h2 id="answer-title">A recipe for your question</h2></div><span class="local-label">Matched locally · linked to evidence</span></div>
+    <div id="suggestion-content"></div>
+  </section>
+
+  <section class="wrap recipes-section" id="recipes" aria-labelledby="recipes-title">
+    <div class="section-heading"><div><p class="eyebrow">From capability to experiment</p><h2 id="recipes-title">How to benchmark it</h2></div><p>Choose a recipe. Keep the protocol,<br>metrics and limitations together.</p></div>
+    <div class="recipe-workspace"><nav id="recipe-nav" aria-label="Benchmarking recipes"></nav><article id="recipe-detail" aria-live="polite"></article></div>
+  </section>
+
+  <section class="wrap catalog-section" id="catalog" aria-labelledby="catalog-title">
+    <div class="section-heading"><div><p class="eyebrow">The full index</p><h2 id="catalog-title">Explore the catalog</h2></div><button id="clear-search" class="text-button">Reset search & filters</button></div>
+    <div class="filters" aria-label="Catalog filters">
+      <label>Capability<select id="filter-domain"><option value="">All capabilities</option></select></label>
+      <label>Record type<select id="filter-kind"><option value="">All record types</option></select></label>
+      <label>Language<select id="filter-language"><option value="">All declared languages</option></select></label>
+      <label>Evaluate<select id="filter-target"><option value="">Any target</option><option value="generator">Model generation</option><option value="detector">Detector or judge</option></select></label>
+      <details class="more-filters"><summary>More filters</summary><div><label>Source<select id="filter-source"><option value="">All sources</option></select></label><label>Modality<select id="filter-modality"><option value="">All declared modalities</option><option value="text">Text</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="tabular">Tabular</option></select></label><label>Web catalog<select id="filter-catalog"><option value="">Any catalog</option><option value="evals.ml">evals.ml · Safety subset</option><option value="benchmarks.ml">benchmarks.ml</option></select></label><label class="checkbox-label"><input id="filter-runnable" type="checkbox"> Has a command or template</label></div></details>
+    </div>
+    <div class="results-meta"><p id="results-count" aria-live="polite">Loading catalog…</p><span id="search-method"></span></div>
+    <p id="search-interpretation" class="interpretation" hidden></p>
+    <div class="catalog-table" role="table" aria-label="Benchmark catalog"><div class="table-head" role="row"><span role="columnheader">Evaluation / dataset</span><span role="columnheader">Capability</span><span role="columnheader">Type & source</span><span role="columnheader">Suite</span></div><div id="results-list" role="rowgroup"></div></div>
+    <div class="pagination"><button id="previous-page" class="secondary" disabled>Previous</button><span id="page-number">Page 1</span><button id="next-page" class="secondary" disabled>Next</button></div>
+    <p class="catalog-note">This is a growing federation, not a count of unique benchmark families or a claim of worldwide completeness. Unknown metadata stays unknown. <button class="text-button" data-open-about>Read the sources & limitations</button></p>
+  </section>
+
+  <section class="wrap method-section" aria-labelledby="method-title"><div><p class="eyebrow">Build a useful comparison</p><h2 id="method-title">The score is only<br>half the experiment.</h2></div><div><p>A good evaluation connects the task, the model interface, the inference budget, and a trustworthy scorer. Keep a private holdout. Save per-item outputs. Compare uncertainty as well as averages.</p><p>Every recipe links to real catalog records and their sources. Suggestions are a starting point for designing an experiment—not a universal ranking of benchmark quality.</p><button class="text-button" data-open-about>How the local search works</button></div></section>
+</main>
+<footer class="wrap footer"><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="24" height="24" alt="">Renaissance Labs</a><div><button class="text-button" data-open-about>Data & sources</button><a href="data/catalog.json.gz" download="renaissance-benchmark-catalog.json.gz">Download catalog</a><a href="https://data.renaissancelabs.eu/" target="_blank" rel="noopener">Open Data Atlas</a><a href="https://labs.renaissancelabs.eu/" target="_blank" rel="noopener">Open Labs Atlas</a><a href="https://skills.renaissancelabs.eu/" target="_blank" rel="noopener">Agent Skills</a><a href="https://github.com/RenaissanceLabs-EU/evals-atlas/issues/new?template=add-eval.yml" target="_blank" rel="noopener">Suggest an eval ↗</a><a href="https://github.com/RenaissanceLabs-EU/evals-atlas" target="_blank" rel="noopener">GitHub</a></div></footer>
+<aside id="suite-bar" class="suite-bar" hidden aria-label="Selected evaluation suite"><div><strong id="suite-count">0 evaluations</strong><span> in your suite</span></div><div><button id="compare-suite" class="secondary">Compare</button><button id="export-suite" class="primary">Export recipe</button><button id="clear-suite" class="text-button">Clear</button></div></aside>
+<dialog id="detail-dialog"><div class="dialog-toolbar"><span class="eyebrow">Catalog record</span><button class="icon-button" data-close-dialog aria-label="Close benchmark details">×</button></div><div id="benchmark-detail"></div></dialog>
+<dialog id="compare-dialog" class="compare-dialog"><div class="dialog-toolbar"><span class="eyebrow">Your evaluation suite</span><button class="icon-button" data-close-dialog aria-label="Close comparison">×</button></div><h2>Compare the protocols.</h2><p class="dialog-lede">Similar names do not guarantee comparable evaluations.</p><div id="compare-content"></div></dialog>
+<dialog id="about-dialog"><div class="dialog-toolbar"><span class="eyebrow">About this atlas</span><button class="icon-button" data-close-dialog aria-label="Close sources and limitations">×</button></div><h2>Open evidence.<br><em>Local search.</em></h2><p class="dialog-lede">The catalog, query encoder and vector index run on your device. Searching does not call a model API.</p><div id="about-content"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+<noscript><p class="wrap error-message">Enable JavaScript to use local search, recipes, and catalog filters. The <a href="data/catalog.json.gz">complete catalog download</a> is available without JavaScript.</p></noscript>
+</body>
+</html>

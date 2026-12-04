@@ -1,0 +1,19 @@
+name: Correction or update
+description: Report broken links, outdated protocol notes, or language/capability classification fixes.
+title: "[Update] "
+labels: ["correction"]
+body:
+  - type: input
+    id: eval-id
+    attributes:
+      label: Evaluation name or record ID
+      placeholder: e.g. lm-eval:hellaswag
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should be updated?
+      description: Describe the correction, updated link, or language/capability tag fix.
+    validations:
+      required: true

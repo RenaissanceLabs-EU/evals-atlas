@@ -1,0 +1,45 @@
+name: Suggest an evaluation or benchmark
+description: Propose an open AI evaluation, benchmark suite, or multilingual eval to add to Open Evals Atlas.
+title: "[Eval] "
+labels: ["eval-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping expand the **Open Evals Atlas**!
+        Evaluations qualify when they have a public paper, repository, or dataset describing the task, protocol, and scoring method.
+  - type: input
+    id: eval-name
+    attributes:
+      label: Benchmark / Evaluation name
+      placeholder: e.g. SVEA-Eval, Swedish Medical Benchmark, MMLU-Pro
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Primary URL (GitHub, Hugging Face, or paper)
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: input
+    id: capabilities
+    attributes:
+      label: Capabilities / domains
+      placeholder: e.g. reasoning, medical, coding, safety, multilingual, agents
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages (ISO 639-1 codes)
+      placeholder: e.g. sv, en, multilingual (24 EU languages)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Short description & protocol notes
+      description: 1–3 sentences on what the benchmark measures, approximate size, metric(s), and runner command (if any).
+    validations:
+      required: true
